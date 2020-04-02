@@ -6,10 +6,7 @@
 * 1GB/s network adapter 
 
 ## Network
-The bandwidth requirements are quite tunable both on client and server, but server downstream to clients bandwidth
-will anyway be one of the largest constraints on the system. If you have 1Gbit on your nodes, the number of users
-should not exceed ~600 per server node, and this can be run without a problem on a modern 8 core server. If you have higher bandwidth per node, the numbers can be scaled up linearly (2Gbit/16core/1200 users). Note that
-this is concurrent users, so if you anticipate ~10000 concurrent users, scale it according to these numbers.
+The bandwidth requirements are quite tunable both on client and server, but server downstream to clients bandwidth will be one of the largest constraints on the system. If you have 1Gbit on your nodes, the number of users should not exceed ~600 per server node, and this can be run without a problem on a modern 8 core server. If you have higher bandwidth per node, the numbers can be scaled up linearly (2Gbit/16core/1200 users). Note that this is concurrent users, so if you anticipate ~10000 concurrent users, scale it according to these numbers.
 
 ## Scaling
 You can setup more than 1 server with same configuration and load balance with HA-proxy:
