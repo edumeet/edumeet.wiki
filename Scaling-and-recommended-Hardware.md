@@ -1,6 +1,6 @@
 # Scaling and recommended Hardware
 ## Recommended hardware for running mm per node
-* mm scales by threads so more cores are better
+* MM scales by threads so more cores are better
 * 8GB RAM is enough
 * Disk space is not so important - 10GB is a good start - but logs can get huge :) 
 * 1GB/s network adapter better with 2 or more ports + bonding
