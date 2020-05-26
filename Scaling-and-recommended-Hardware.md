@@ -14,7 +14,6 @@ The bandwidth requirements are quite tunable both on client and server, but serv
 ### 1 Server
 * 4 cores - 8 threads: 
 * 8 x 500 = 4000 consumers  / server node
-* **Each room limited to 1 thread => max 500 consumers / room**
 * Bandwidth: (2000 audio consumers x 50Kbps + 2000 video consumers x 400Kbps (low quality- 320x240 vp8) 
 = 100 Mbps + 800 Mbps = 900 Mbps
 * 1 Gbit/s connection should be enough for low quality
@@ -24,10 +23,12 @@ The bandwidth requirements are quite tunable both on client and server, but serv
 
 ### Consumer:
 * Def.: Streams that are consumed by participants
-* Limitation: At the moment max 500 consumers per room and thread 
-* Example 1: lastN=1: max 250 students can consume audio + video stream from 1 lecturer (2 streams x 250 students = 500 consumers) per room or thread => 2000 concurrent users per server
-* Example 2: lastN=5: Rooms with 6 users each: 6 users x 5 remote users x 2 consumers = 60 consumers per room; 
-500 (consumers/thread) / 60 (consumers/room) = around 8 rooms / thread => around 50 concurrent users per thread => 400 concurrent users per server (this is worst case in theory!)
+* Former limitation (500 consumers per room) is not there anymore
+* Example 1(refering to example server from above): lastN=1: max 2000 students can consume audio + video stream from 1 lecturer (2 streams x 2000 students = 4000 consumers) 
+* Example 2(refering to example server from above): lastN=5: Rooms with 6 users each: 6 users x 5 remote users x 2 consumers = 60 consumers per room; 500 (consumers/thread) / 60 (consumers/room) = around 8 rooms / thread => around 50 concurrent users per thread => 400 concurrent users per server 
+* Example 3(refering to example server from above): lastN=5: 1 one big room 4000 [consumer] / 10 [consumer/participant] = 400 [participant] That's the maximum number of participants per server for lastN=5 in one big room. 
+* Example 3(refering to example server from above): lastN=25: 1 one big room 4000 [consumer] / 50 [consumer/participant] = 80 [participant] That's the maximum number of participants per server for lastN=25
+
 
 ### Bandwidth:
 * Configurable: maxIncomingBitrate per participant in server config
@@ -37,10 +38,11 @@ The bandwidth requirements are quite tunable both on client and server, but serv
 ## Scaling
 You can setup more than 1 server with same configuration and load balance with HA-proxy:
 https://github.com/havfo/multiparty-meeting/blob/master/HAproxy.md
-This will scale linearly. Limitation for 1 room max 500 consumers still exists.
+This will scale linearly.
 
-### Limitations
-At the moment each hosted room is limited to one thread somewhere on one server node. A thread can handle around 500 "consumers". You can fine tune max number of active streams in same room by setting lastN parameter in server/config/config.js - this is then globally for whole server installation. Clients can override this in advanced settings locally.
-The "500 consumers per room"-limitation will be gone soon when branch **[feat-server-scaling](https://github.com/havfo/multiparty-meeting/tree/feat-server-scaling)** is ready.
+### Limitations / work in progress / ToDo
+You can fine tune max number of active streams in same room by setting lastN parameter in server/config/config.js - this is then globally for whole server installation. Clients can override this in advanced settings locally.
 
-There is heavy development for separating signal/control part from media part (branch **[feat-media-node](https://github.com/havfo/multiparty-meeting/tree/feat-media-node)** ) when this is ready you can fire up several media nodes completely separated from signal/control. For multi-tenant you can install one server node (or more for redundancy) per tenant with separate configurations/domains and share all media nodes across tenants.
+There is heavy development for separating signal/control part from media part (branch **[feat-media-node](https://github.com/havfo/multiparty-meeting/tree/feat-media-node)** ) when this is ready you can fire up several media nodes completely separated from signal/control. For multi-tenant you can install one server node (or more for redundancy) per tenant with separate configurations/domains and share all media nodes across tenants. One room can then spread over several media nodes so max number of participants is limited only by size of your infrastructure.
+
+Right now simulcast is supported and we are working on using bandwidth more effectively. Small video windows don't need high quality video streams so we should switch to lower quality streams according to video container sizes on screen. This could enable for much higher number of lastN.
